@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KGK DAV Capture</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:#f4f6f9;
+padding:10px;
+}
+
+.panel{
+background:#fff;
+padding:14px;
+border-radius:12px;
+box-shadow:0 3px 12px rgba(0,0,0,0.1);
+margin-bottom:12px;
+}
+
+video{
+width:100%;
+max-width:720px;
+height:420px;
+object-fit:cover;
+border-radius:10px;
+border:2px solid #0b3d91;
+display:block;
+margin:auto;
+}
+
+.slot{
+border:2px dashed #bbb;
+height:120px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:12px;
+border-radius:8px;
+background:#fafafa;
+}
+
+.slot img{
+width:100%;
+height:100%;
+object-fit:cover;
+border-radius:8px;
+}
+
+.mandatory{ border-color:#dc3545; }
+.optional{ border-color:#28a745; }
+
+.overlay{
+display:flex;
+justify-content:space-between;
+gap:10px;
+margin-top:10px;
+}
+
+.left{
+width:48%;
+font-size:12px;
+background:#f4f6f9;
+padding:8px;
+border-radius:8px;
+}
+
+.right{
+width:48%;
+height:160px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+<b>Case ID :</b> {{ case.case_id }}<br>
+<b>Candidate :</b> {{ case.candidate_name }}<br>
+<b>Client :</b> {{ case.client_name }}
+</div>
+
+<form method="POST" action="/submit_dav">
+
+<input type="hidden" name="lat" id="latInput">
+<input type="hidden" name="lon" id="lonInput">
+<input type="hidden" name="address" id="addressInput">
+
+<div id="photoInputs"></div>
+
+<!-- CAMERA -->
+<div class="panel">
+
+<video id="video" autoplay playsinline></video><br>
+
+<button type="button" onclick="capture()">Capture Photo</button>
+<button type="button" onclick="startVideo()">Optional Video Capture</button>
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+</div>
+
+<!-- Liveness -->
+<div class="panel">
+<b>Liveness Check</b><br>
+1. Blink your eyes<br>
+2. Turn head left & right<br>
+3. Smile for capture
+</div>
+
+<!-- Evidence -->
+<div class="panel">
+
+<b>Photo Evidence</b>
+
+<div class="overlay">
+
+<div class="left">
+Lat : <span id="lat">Fetching...</span><br>
+Lon : <span id="lon">Fetching...</span><br>
+Date : <span id="date"></span><br>
+Time : <span id="time"></span><br>
+Address : <span id="addr">Fetching address...</span>
+</div>
+
+<div id="map" class="right"></div>
+
+</div>
+
+<br>
+
+<div style="display:flex;gap:8px;">
+<div id="s1" class="slot mandatory">Mandatory 1</div>
+<div id="s2" class="slot mandatory">Mandatory 2</div>
+<div id="s3" class="slot mandatory">Mandatory 3</div>
+<div id="s4" class="slot optional">Optional 1</div>
+<div id="s5" class="slot optional">Optional 2</div>
+</div>
+
+</div>
+
+<button type="submit">Submit DAV</button>
+
+</form>
+
+<script>
+
+/* CAMERA INIT */
+
+const video  = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+
+navigator.mediaDevices.getUserMedia({
+video:{
+facingMode:"environment",
+width:{ideal:1280},
+height:{ideal:720}
+},
+audio:false
+})
+.then(stream=>{
+video.srcObject = stream;
+video.play();
+})
+.catch(err=>{
+alert("Camera not accessible");
+});
+
+
+/* DATE TIME */
+
+function updateDateTime(){
+let now = new Date();
+date.innerText = now.toLocaleDateString();
+time.innerText = now.toLocaleTimeString();
+}
+updateDateTime();
+
+
+/* GPS + ADDRESS + MAP */
+
+navigator.geolocation.getCurrentPosition(
+
+async function(pos){
+
+let latitude  = pos.coords.latitude;
+let longitude = pos.coords.longitude;
+
+lat.innerText = latitude;
+lon.innerText = longitude;
+
+latInput.value = latitude;
+lonInput.value = longitude;
+
+/* GOOGLE GEOCODE */
+
+try{
+
+let res = await fetch(
+`https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=AIzaSyCFTQakurFsk6sJAIjqLJdEHmG6deeKkPU`
+);
+
+let data = await res.json();
+
+if(data.results.length>0){
+
+let address = data.results[0].formatted_address;
+
+addr.innerText = address;
+addressInput.value = address;
+
+}else{
+addr.innerText = "Address not found";
+}
+
+}catch(e){
+addr.innerText = "Address fetch error";
+}
+
+
+/* MAP LOAD */
+
+let map = L.map('map').setView([latitude,longitude],19);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+).addTo(map);
+
+L.marker([latitude,longitude]).addTo(map);
+
+},
+
+function(){
+alert("GPS permission denied");
+},
+
+{enableHighAccuracy:true}
+
+);
+
+
+/* CAPTURE */
+
+let count = 0;
+
+function capture(){
+
+if(count>=5){
+alert("Max 5 photos");
+return;
+}
+
+count++;
+
+canvas.width  = 960;
+canvas.height = 540;
+
+let ctx = canvas.getContext("2d");
+ctx.drawImage(video,0,0,960,540);
+
+ctx.fillStyle="rgba(0,0,0,0.6)";
+ctx.fillRect(0,460,960,80);
+
+ctx.fillStyle="white";
+ctx.font="14px Segoe UI";
+
+ctx.fillText(`Lat:${lat.innerText}`,10,500);
+ctx.fillText(`Lon:${lon.innerText}`,10,520);
+
+let img = canvas.toDataURL("image/jpeg",0.7);
+
+document.getElementById("s"+count)
+.innerHTML=`<img src="${img}">`;
+
+let input=document.createElement("input");
+input.type="hidden";
+input.name="photos[]";
+input.value=img;
+
+photoInputs.appendChild(input);
+
+}
+
+
+/* VIDEO */
+
+function startVideo(){
+
+navigator.mediaDevices.getUserMedia(
+{video:true,audio:true})
+.then(stream=>{
+
+let recorder=new MediaRecorder(stream);
+let chunks=[];
+
+recorder.ondataavailable=e=>chunks.push(e.data);
+
+recorder.onstop=()=>{
+
+let blob=new Blob(chunks,{type:'video/mp4'});
+let url=URL.createObjectURL(blob);
+
+let a=document.createElement('a');
+a.href=url;
+a.download="DAV_VIDEO.mp4";
+a.click();
+
+};
+
+recorder.start();
+setTimeout(()=>recorder.stop(),10000);
+
+});
+
+}
+
+
+/* VALIDATION */
+
+document.querySelector("form")
+.addEventListener("submit",function(e){
+
+if(count<3){
+alert("Minimum 3 mandatory photos required");
+e.preventDefault();
+}
+
+});
+
+</script>
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+</body>
+</html>

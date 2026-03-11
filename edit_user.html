@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="form-card">
+
+<h4 class="form-title">Edit User</h4>
+
+<form method="POST">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Full Name</label>
+<input type="text" name="name"
+value="{{ user.name }}" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Username</label>
+<input type="text" name="username"
+value="{{ user.username }}" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Password</label>
+<input type="text" name="password"
+value="{{ user.password }}" class="form-control">
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Role</label>
+<select name="role" class="form-select">
+<option {% if user.role=='Admin' %}selected{% endif %}>Admin</option>
+<option {% if user.role=='Operations' %}selected{% endif %}>Operations</option>
+<option {% if user.role=='Verifier' %}selected{% endif %}>Verifier</option>
+<option {% if user.role=='QC' %}selected{% endif %}>QC</option>
+<option {% if user.role=='Accounts' %}selected{% endif %}>Accounts</option>
+</select>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Status</label>
+<select name="status" class="form-select">
+<option {% if user.status=='Active' %}selected{% endif %}>Active</option>
+<option {% if user.status=='Inactive' %}selected{% endif %}>Inactive</option>
+</select>
+</div>
+
+</div>
+
+<button class="btn btn-primary">
+<i class="fa fa-save"></i> Update User
+</button>
+
+<a href="{{ url_for('users') }}" class="btn btn-secondary">
+Cancel
+</a>
+
+</form>
+
+</div>
+
+{% endblock %}

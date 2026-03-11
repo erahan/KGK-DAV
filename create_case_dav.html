@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.panel{
+background:#fff;
+padding:20px;
+border-radius:14px;
+box-shadow:0 4px 14px rgba(0,0,0,0.08);
+max-width:900px;
+margin:auto;
+}
+.title{
+font-weight:700;
+color:#0b3d91;
+margin-bottom:15px;
+}
+</style>
+
+<div class="panel">
+
+<div class="title">Create DAV Case & Generate Link</div>
+
+<form method="POST">
+
+<div class="row">
+
+<div class="col-md-4 mb-3">
+<label>Case ID</label>
+<input type="text" name="case_id"
+class="form-control" required>
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Candidate Name</label>
+<input type="text" name="candidate_name"
+class="form-control" required>
+</div>
+
+<div class="col-md-4 mb-3">
+<label>Client Name</label>
+<input type="text" name="client_name"
+class="form-control" required>
+</div>
+
+<div class="col-md-12 mb-3">
+<label>Address</label>
+<textarea name="address"
+class="form-control" required></textarea>
+</div>
+
+</div>
+
+<button class="btn btn-primary">
+Generate DAV Link
+</button>
+
+</form>
+
+{% if link %}
+
+<hr>
+
+<label>Generated Link</label>
+
+<div style="background:#f4f6f9;
+padding:10px;border-radius:8px;">
+{{ link }}
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

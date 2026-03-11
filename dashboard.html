@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.card-box{
+background:white;
+padding:20px;
+border-radius:14px;
+box-shadow:0 4px 14px rgba(0,0,0,0.08);
+text-align:center;
+transition:0.3s;
+}
+
+.card-box:hover{
+transform:translateY(-3px);
+}
+
+.icon{
+font-size:28px;
+color:#0b3d91;
+margin-bottom:10px;
+}
+
+.title{
+font-weight:700;
+color:#0b3d91;
+}
+</style>
+
+<h4 class="mb-3">Admin Dashboard</h4>
+
+<div class="row">
+
+<!-- USER MANAGEMENT -->
+<div class="col-md-3">
+<a href="{{ url_for('users') }}"
+style="text-decoration:none;">
+<div class="card-box">
+<div class="icon">👥</div>
+<div class="title">User Management</div>
+</div>
+</a>
+</div>
+
+<!-- CREATE DAV -->
+<div class="col-md-3">
+<a href="{{ url_for('create_case_dav') }}"
+style="text-decoration:none;">
+<div class="card-box">
+<div class="icon">📍</div>
+<div class="title">Create DAV Case</div>
+</div>
+</a>
+</div>
+
+<!-- VIEW DAV CASES (NEW) -->
+<div class="col-md-3">
+<a href="{{ url_for('dav_cases') }}"
+style="text-decoration:none;">
+<div class="card-box">
+<div class="icon">🗂️</div>
+<div class="title">View DAV Cases</div>
+</div>
+</a>
+</div>
+
+<!-- SETTINGS -->
+<div class="col-md-3">
+<div class="card-box">
+<div class="icon">⚙️</div>
+<div class="title">Settings</div>
+</div>
+</div>
+
+</div>
+
+{% endblock %}

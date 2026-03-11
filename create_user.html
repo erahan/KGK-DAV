@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+.form-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+    padding: 25px;
+    max-width: 900px;
+    margin: auto;
+}
+
+.form-title {
+    font-weight: 700;
+    color: #0b3d91;
+    margin-bottom: 20px;
+}
+</style>
+
+<div class="form-card">
+
+<h4 class="form-title">Create User</h4>
+
+<form method="POST">
+
+<div class="row">
+
+<div class="col-md-6 mb-3">
+<label>Full Name</label>
+<input type="text" name="name" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Username</label>
+<input type="text" name="username" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Password</label>
+<input type="password" name="password" class="form-control" required>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Role</label>
+<select name="role" class="form-select">
+<option>Admin</option>
+<option>Operations</option>
+<option>Verifier</option>
+<option>QC</option>
+<option>Accounts</option>
+</select>
+</div>
+
+<div class="col-md-6 mb-3">
+<label>Status</label>
+<select name="status" class="form-select">
+<option>Active</option>
+<option>Inactive</option>
+</select>
+</div>
+
+</div>
+
+<button class="btn btn-success">
+<i class="fa fa-save"></i> Save User
+</button>
+
+<a href="{{ url_for('users') }}" class="btn btn-secondary">
+Cancel
+</a>
+
+</form>
+
+</div>
+
+{% endblock %}

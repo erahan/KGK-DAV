@@ -1,0 +1,13 @@
+
+
+Static API - AIzaSyCFTQakurFsk6sJAIjqLJdEHmG6deeKkPU
+
+
+bgv-dav@krystalgatekey.com
+
+
+ngrok config add-authtoken <token>
+
+ngrok http 80
+
+39kUNxUkNlnGoY90EyTXOJnQG2j_CReUJPPoDRAH8F1DKJz8
